@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escucha Spanish Listening</title>
+<meta name="claude:search" content="An interactive Spanish listening practice page for beginning middle school students. Students press play to hear Spanish spoken aloud, then pick the meaning, answer questions about short dialogues, listen to short paragraphs, or type what they hear as dictation. Topics cover greetings, numbers, days and months, languages and nationalities, and regular present tense verbs, with questions in English or Spanish and a projector mode for whole-class use. Styled like a bright retro radio on a cobalt band.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap">
+<style>
+/* VOICE everyday learning for 11-year-olds: bright, friendly, very clear
+   IDEA a classroom radio station: tune in, listen, answer
+   PICTURE a big yellow retro radio whose sound waves pulse while Spanish plays
+   COLOUR cobalt band, sunflower radio, coral accent; green/red only for right/wrong
+   TYPE Nunito throughout (distinct letterforms), Verdana fallback
+   LAYOUT band with title, topics and activity tabs; radio left, question right; phone stacks radio, question */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e173a);--ink:light-dark(#141a3a,#f2f4ff);--soft:light-dark(#4a5078,#b9c0e8);--blue:light-dark(#2148d6,#1b2f86);--sun:#ffc94a;--coral:#ff5a4e;--ok:light-dark(#178a4a,#3fd17f);--okbg:light-dark(#e3f7ea,#103a26);--bad:light-dark(#c8352b,#ff7a70);--badbg:light-dark(#fde6e3,#47201c);--panel:light-dark(#f2f5ff,#16225a);--line:light-dark(#cfd7f5,#2d3c82)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,Verdana,serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{background:var(--blue);color:#fff;padding:clamp(20px,3vw,36px) max(4vw,16px) 0}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900;text-wrap:balance}
+.sub{margin:6px 0 0;color:#dfe6ff}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.set .lab2{font-size:14px;color:#dfe6ff;margin-left:6px}
+.set label{font-size:14px;color:#dfe6ff}
+.set select{min-height:44px;border-radius:10px;border:2px solid #ffffff55;background:#ffffff1a;color:#fff;padding:0 10px;font-size:16px;max-width:220px}
+.set select option{color:#141a3a}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #ffffff66;background:transparent;color:#fff;font-weight:800}
+.pill[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#141a3a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.row .lab{width:100%;font-size:14px;color:#dfe6ff;font-weight:600}
+.tabs{display:flex;gap:6px;margin-top:20px;overflow-x:auto}
+.tab{flex:none;min-height:52px;padding:0 22px;border:0;border-radius:14px 14px 0 0;background:#ffffff22;color:#fff;font-weight:800;font-size:17px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.radio{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:14px;position:sticky;top:12px}
+.radio svg{width:100%;height:auto;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.play{flex:1 1 180px;min-height:60px;border:0;border-radius:16px;background:var(--coral);color:#fff;font-weight:900;font-size:21px;box-shadow:0 4px 0 #b83228}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 #b83228}
+.btn{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.btn:hover{border-color:var(--blue)}
+.btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--soft);font-weight:600}
+.meta b{color:var(--ink)}
+.q{min-height:300px}
+.kicker{font-size:15px;font-weight:800;color:var(--soft);margin:0 0 4px}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 16px;letter-spacing:-.01em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{text-align:start;min-height:64px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:19px;font-weight:700;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--blue);background:var(--panel)}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:900;font-size:16px}
+.opt.sel{border-color:var(--blue);background:var(--panel)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;font-weight:700;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb .es{display:block;color:var(--ink);font-weight:600;margin-top:4px}
+.next{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.dq{border-top:2px solid var(--line);padding-top:16px;margin-top:16px}
+.dq:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.dq h3{font-size:20px;margin:0 0 10px}
+.script{background:var(--panel);border-radius:14px;padding:12px 16px;margin:0 0 18px;display:none}
+.script.show{display:block}
+.script p{margin:4px 0}
+.script.para p{display:inline;margin:0 .25em 0 0;line-height:1.7}
+.script p.on{color:var(--coral);font-weight:800}
+.script b{display:inline-block;min-width:1.6em}
+.dict input{width:100%;min-height:60px;font-size:22px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.dict input:focus{border-color:var(--blue);outline:none}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.keys button{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-size:20px;font-weight:800}
+.w{padding:0 3px;border-radius:5px}
+.w.g{background:var(--okbg);color:var(--ok)}
+.w.r{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.empty{padding:30px;border:2px dashed var(--line);border-radius:16px;color:var(--soft)}
+.warn{font-size:14px;color:var(--soft);margin:0}
+.big{font-size:clamp(40px,6vw,64px);font-weight:900;line-height:1;margin:6px 0}
+#waves path{opacity:.25;transition:opacity .2s}
+.talking #waves path{animation:pulse 1s infinite ease-in-out}
+.talking #waves path:nth-child(2){animation-delay:.15s}
+.talking #waves path:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.talking #waves path{animation:none;opacity:1}}
+body.proj{font-size:20px}
+body.proj .opt{font-size:26px;min-height:84px}
+body.proj h2{font-size:clamp(30px,4vw,44px)}
+body.proj .score{display:none}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.radio{position:static;grid-template-columns:minmax(0,1fr)}.radio svg{max-width:300px;margin:0 auto}}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}.tab{padding:0 14px;font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Escucha y responde</h1>
+    <p class="sub">Press play, listen carefully, then answer. / Escucha bien y responde.</p>
+   </div>
+   <div class="set">
+    <label for="vf">Female voice</label>
+    <select id="vf"></select>
+    <label for="vm">Male voice</label>
+    <select id="vm"></select>
+    <span class="lab2">Questions in</span><button class="pill" data-l="en" aria-pressed="true">English</button><button class="pill" data-l="es" aria-pressed="false">Español</button>
+    <button class="pill" id="projBtn" aria-pressed="false">Class mode</button>
+   </div>
+  </div>
+  <div class="row" id="topics"><span class="lab">Practice one topic or all of them</span></div>
+  <div class="tabs" role="tablist" id="tabs">
+   <button class="tab" role="tab" data-m="pick" aria-selected="true">Escoge</button>
+   <button class="tab" role="tab" data-m="dlg" aria-selected="false">Diálogos</button>
+   <button class="tab" role="tab" data-m="par" aria-selected="false">Párrafos</button>
+   <button class="tab" role="tab" data-m="dict" aria-selected="false">Dictado</button>
+  </div>
+ </div>
+</header>
+<main>
+ <div class="wrap stage">
+  <section class="radio" id="radio" aria-label="Audio player">
+   <svg viewBox="0 0 240 180" aria-hidden="true">
+    <line x1="150" y1="40" x2="196" y2="4" stroke="var(--soft)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="196" cy="4" r="4" fill="var(--coral)"/>
+    <rect x="16" y="42" width="208" height="128" rx="26" fill="#d99a1c"/>
+    <rect x="16" y="36" width="208" height="126" rx="26" fill="var(--sun)"/>
+    <rect x="26" y="44" width="188" height="10" rx="5" fill="#fff" opacity=".45"/>
+    <rect x="30" y="64" width="104" height="84" rx="16" fill="#3a2a10"/>
+    <g id="grille" fill="#5c4518"></g>
+    <rect x="146" y="64" width="64" height="30" rx="8" fill="#fff6dc"/>
+    <g stroke="#3a2a10" stroke-width="2"><line x1="154" y1="72" x2="154" y2="86"/><line x1="166" y1="74" x2="166" y2="86"/><line x1="178" y1="72" x2="178" y2="86"/><line x1="190" y1="74" x2="190" y2="86"/><line x1="202" y1="72" x2="202" y2="86"/></g>
+    <line x1="184" y1="66" x2="184" y2="92" stroke="var(--coral)" stroke-width="3"/>
+    <circle cx="162" cy="124" r="15" fill="#b37a10"/><circle cx="162" cy="121" r="15" fill="#3a2a10"/><circle cx="162" cy="121" r="4" fill="var(--sun)"/>
+    <circle cx="198" cy="124" r="15" fill="#b37a10"/><circle cx="198" cy="121" r="15" fill="#3a2a10"/><circle cx="198" cy="121" r="4" fill="var(--coral)"/>
+    <g id="waves" fill="none" stroke="var(--coral)" stroke-width="5" stroke-linecap="round">
+     <path d="M232 92 q8 14 0 28"/><path d="M8 92 q-8 14 0 28" transform="translate(0 0)"/><path d="M232 78 q16 28 0 56" opacity=".2"/>
+    </g>
+   </svg>
+   <div class="ctl">
+    <button class="play" id="play">▶ Escuchar</button>
+    <button class="btn" id="slow">Lento</button>
+    <button class="btn" id="restart">↺ Empezar de nuevo</button>
+   </div>
+   <div class="meta"><span id="count"></span><span class="score">Puntos: <b id="score">0 / 0</b></span></div>
+   <p class="warn" id="vwarn"></p>
+  </section>
+  <section class="q" id="q" aria-live="polite"></section>
+ </div>
+</main>
+<script>
+{
+const TOP={sal:'Saludos',num:'Números, días y meses',idi:'Idiomas y nacionalidades',ver:'Verbos -ar, -er, -ir'};
+const P=s=>s.split('\n').filter(Boolean).map(l=>l.split('|'));
+const PICK=P(`sal|f|Hola|Hello
+sal|f|Buenos días|Good morning
+sal|f|Buenas tardes|Good afternoon
+sal|f|Buenas noches|Good evening / good night
+sal|f|¿Cómo estás?|How are you?
+sal|f|¿Qué tal?|How's it going?
+sal|f|Me llamo Ana|My name is Ana
+sal|f|¿Cómo te llamas?|What's your name?
+sal|f|Mucho gusto|Nice to meet you
+sal|f|Igualmente|Likewise
+sal|f|Hasta luego|See you later
+sal|f|Hasta mañana|See you tomorrow
+sal|f|Estoy bien, gracias|I'm fine, thanks
+sal|f|¿De dónde eres?|Where are you from?
+num|n|siete|7
+num|n|doce|12
+num|n|quince|15
+num|n|dieciséis|16
+num|n|veintiuno|21
+num|n|veintitrés|23
+num|n|treinta|30
+num|n|treinta y ocho|38
+num|n|cuarenta y cuatro|44
+num|n|cincuenta y siete|57
+num|n|sesenta y seis|66
+num|n|setenta y uno|71
+num|n|ochenta y nueve|89
+num|n|cien|100
+num|d|lunes|Monday
+num|d|martes|Tuesday
+num|d|miércoles|Wednesday
+num|d|jueves|Thursday
+num|d|viernes|Friday
+num|d|sábado|Saturday
+num|d|domingo|Sunday
+num|m|enero|January
+num|m|marzo|March
+num|m|abril|April
+num|m|junio|June
+num|m|julio|July
+num|m|septiembre|September
+num|m|noviembre|November
+num|m|diciembre|December
+num|t|el cinco de mayo|May 5
+num|t|el primero de enero|January 1
+num|t|el veinte de octubre|October 20
+num|t|el catorce de febrero|February 14
+num|t|el treinta de junio|June 30
+num|t|el doce de agosto|August 12
+idi|i|Hablo francés|I speak French
+idi|i|Ella es mexicana|She is Mexican
+idi|i|Soy estadounidense|I'm American
+idi|i|Él es español|He is Spanish
+idi|i|Ellos son chinos|They are Chinese
+idi|i|Ella habla japonés|She speaks Japanese
+idi|i|Hablamos inglés y español|We speak English and Spanish
+idi|i|Mi amigo es alemán|My friend is German
+idi|i|¿Hablas italiano?|Do you speak Italian?
+idi|i|La profesora es argentina|The teacher is Argentine
+idi|i|Ellas son canadienses|They (girls) are Canadian
+idi|i|Él habla coreano|He speaks Korean
+ver|v|Yo estudio matemáticas|I study math
+ver|v|Tú comes pizza|You eat pizza
+ver|v|Ella escribe una carta|She writes a letter
+ver|v|Nosotros bailamos|We dance
+ver|v|Ellos viven en Los Ángeles|They live in Los Angeles
+ver|v|¿Usted lee mucho?|Do you (formal) read a lot?
+ver|v|Mi hermano corre|My brother runs
+ver|v|Ustedes beben agua|You all drink water
+ver|v|Tú escuchas música|You listen to music
+ver|v|Nosotras abrimos la puerta|We open the door
+ver|v|Ella canta bien|She sings well
+ver|s|hablamos|nosotros
+ver|s|comes|tú
+ver|s|vive|él / ella / usted
+ver|s|estudio|yo
+ver|s|escriben|ellos / ellas / ustedes
+ver|s|bailas|tú
+ver|s|leemos|nosotros
+ver|s|corre|él / ella / usted
+ver|s|abro|yo
+ver|s|cantan|ellos / ellas / ustedes`);
+const DLG=[
+{t:'sal',title:'En la escuela',lines:[['A','Hola, buenos días. ¿Cómo te llamas?'],['B','Hola. Me llamo Diego. ¿Y tú?'],['A','Me llamo Sofía. Mucho gusto.'],['B','Igualmente. ¿Cómo estás?'],['A','Muy bien, gracias.']],qs:[['What is the boy\'s name?','Diego','Daniel','Mateo','Sofía'],['What time of day is it?','Morning','Afternoon','Night'],['How is Sofía?','Very well','Tired','So-so','Sad']]},
+{t:'num',title:'El cumpleaños',lines:[['A','¿Cuántos años tienes?'],['B','Tengo doce años. ¿Y tú?'],['A','Tengo trece. Mi cumpleaños es el quince de abril.'],['B','¡Mi cumpleaños es en abril también! Es el dos de abril.']],qs:[['How old is the second speaker?','12','13','2','15'],['When is the first speaker\'s birthday?','April 15','April 2','May 15','April 13'],['When is the second speaker\'s birthday?','April 2','April 12','August 2','April 15']]},
+{t:'num',title:'¿Qué día es?',lines:[['A','¿Qué día es hoy?'],['B','Hoy es martes.'],['A','¿Y mañana?'],['B','Mañana es miércoles. Tenemos examen de español el viernes.'],['A','¡Ay, no!']],qs:[['What day is it today?','Tuesday','Monday','Wednesday','Thursday'],['When is the Spanish test?','Friday','Wednesday','Tuesday','Saturday']]},
+{t:'idi',title:'¿De dónde eres?',lines:[['A','¿De dónde eres, Lucía?'],['B','Soy de Perú. Soy peruana. ¿Y tú?'],['A','Soy de Canadá, pero mi mamá es francesa.'],['B','¿Hablas francés?'],['A','Sí, hablo inglés y francés.']],qs:[['Where is Lucía from?','Peru','Paraguay','Canada','France'],['What nationality is the boy\'s mom?','French','Canadian','Peruvian','Spanish'],['Which languages does the boy speak?','English and French','Only French','English and Spanish','Spanish and French']]},
+{t:'idi',title:'El estudiante nuevo',lines:[['A','Buenas tardes, profesor.'],['B','Buenas tardes. ¿Cómo te llamas?'],['A','Me llamo Kenji. Soy de Japón. Hablo japonés y un poco de español.'],['B','¡Excelente! ¿Vives en San Diego?'],['A','Sí, vivo en San Diego con mi familia.']],qs:[['What time of day is it?','Afternoon','Morning','Night'],['What languages does Kenji speak?','Japanese and a little Spanish','Chinese and Spanish','Only Japanese','Japanese and English'],['Where does Kenji live?','San Diego','San José','Japan','Los Angeles']]},
+{t:'ver',title:'Después de clase',lines:[['A','¿Qué estudias después de clase?'],['B','Estudio matemáticas. Mi hermana y yo comemos y luego leemos.'],['A','Yo no estudio mucho. Bailo y escucho música.'],['B','¡Tú bailas muy bien!']],qs:[['What does the second speaker study?','Math','Spanish','Music','Science'],['What do the second speaker and her sister do?','Eat, then read','Read, then eat','Dance and sing','Run in the park'],['What does the first speaker do?','Dances and listens to music','Studies a lot','Reads and writes','Eats and runs']]},
+{t:'sal',title:'En el pasillo',lines:[['A','¡Hola, Marta! ¿Qué tal?'],['B','Más o menos. Estoy cansada. ¿Y tú?'],['A','¡Estoy muy bien! Hoy es viernes.'],['B','¡Es verdad! Bueno, hasta luego.'],['A','Adiós, Marta.']],qs:[['How is Marta?','So-so and tired','Very well','Sick','Happy'],['Why is the first speaker happy?','It is Friday','It is his birthday','There is no school','It is Saturday']]},
+{t:'sal',title:'Con la vecina',lines:[['A','Buenas noches, señora López.'],['B','Buenas noches, Pablo. ¿Cómo está usted?'],['A','Muy bien, gracias. ¿Y usted?'],['B','Bien, gracias. Hasta mañana.'],['A','Hasta mañana, señora.']],qs:[['What time of day is it?','Evening / night','Morning','Afternoon'],['Who is Pablo talking to?','Señora López','His teacher','His sister','Señor López'],['When will they see each other again?','Tomorrow','Later today','On Monday','Next week']]},
+{t:'num',title:'La clase de español',lines:[['A','¿Cuántos estudiantes hay en la clase?'],['B','Hay treinta y dos estudiantes.'],['A','¿Cuántos chicos hay?'],['B','Hay quince chicos y diecisiete chicas.']],qs:[['How many students are in the class?','32','22','35','23'],['How many boys?','15','17','5','50'],['How many girls?','17','15','70','27']]},
+{t:'num',title:'Dos cumpleaños',lines:[['A','¿Cuándo es tu cumpleaños?'],['B','Es el veintiocho de noviembre. ¿Y el tuyo?'],['A','Mi cumpleaños es en diciembre. Es el nueve de diciembre.'],['B','¡Qué bueno! Los dos cumpleaños son en el otoño y el invierno.']],qs:[['When is the second speaker\'s birthday?','November 28','November 18','December 28','September 28'],['When is the first speaker\'s birthday?','December 9','December 19','November 9','October 9']]},
+{t:'idi',title:'Muchas lenguas',lines:[['A','¿Hablas chino?'],['B','No, no hablo chino. Hablo coreano. Mi familia es coreana.'],['A','¡Qué interesante! Mi papá es italiano.'],['B','¿Él habla italiano?'],['A','Sí, habla italiano, inglés y español.']],qs:[['What language does the second speaker speak?','Korean','Chinese','Japanese','Italian'],['What nationality is the first speaker\'s dad?','Italian','Korean','Spanish','Mexican'],['How many languages does the dad speak?','Three','Two','One','Four']]},
+{t:'idi',title:'Estudiantes nuevos',lines:[['A','¿Quién es el chico nuevo?'],['B','Se llama Lukas. Es alemán. Habla alemán, inglés y un poco de español.'],['A','¿Y la chica nueva?'],['B','Se llama Amélie. Es francesa.']],qs:[['Where is Lukas from?','Germany','France','England','Spain'],['How much Spanish does Lukas speak?','A little','A lot','None','Perfectly'],['What nationality is Amélie?','French','German','Canadian','Italian']]},
+{t:'ver',title:'¿Dónde vives?',lines:[['A','¿Dónde vives?'],['B','Vivo en Fresno con mis abuelos. ¿Y tú?'],['A','Vivo en Sacramento. ¿Qué haces después de clase?'],['B','Estudio y practico el piano.']],qs:[['Where does the second speaker live?','Fresno','Sacramento','San Diego','Oakland'],['Who does the second speaker live with?','Grandparents','Parents','Brothers','Friends'],['What does the second speaker do after class?','Studies and practices piano','Runs and swims','Dances and sings','Reads and eats']]},
+{t:'ver',title:'Los domingos',lines:[['A','¿Qué hacen ustedes los domingos?'],['B','Mi familia y yo comemos en un restaurante. Mi papá cocina los sábados.'],['A','Yo miro la televisión y descanso.'],['B','¡Qué aburrido!']],qs:[['What does the family do on Sundays?','Eat at a restaurant','Cook at home','Watch TV','Go to the park'],['When does the dad cook?','Saturdays','Sundays','Every day','Fridays'],['What does the first speaker do on Sundays?','Watches TV and rests','Eats at a restaurant','Studies','Runs']]},
+{t:'ver',title:'En el parque',lines:[['A','¿Ustedes corren en el parque?'],['B','Sí, corremos los sábados.'],['A','¿Y beben agua?'],['B','Sí, bebemos mucha agua.']],qs:[['When do they run?','On Saturdays','On Sundays','Every day','On Mondays'],['What do they drink?','A lot of water','Juice','Milk','A little water']]}];
+const PAR=[
+{t:'sal',title:'Isabel',text:'Hola. Me llamo Isabel. Soy estudiante. Hoy estoy muy bien. Mi amigo se llama Tomás. Tomás dice: Buenos días, Isabel. Yo digo: Hola, Tomás. ¿Qué tal?',qs:[['What is the girl\'s name?','Isabel','Isa','Tomás','Inés'],['How is she today?','Very well','Tired','So-so','Sick'],['What time of day is it?','Morning','Afternoon','Night']]},
+{t:'num',title:'Mi familia',text:'Hoy es lunes, el tres de marzo. Tengo once años. Mi cumpleaños es en agosto. Mi hermano tiene dieciséis años. Su cumpleaños es el veinte de enero.',qs:[['What is today\'s date?','Monday, March 3','Tuesday, March 3','Monday, May 3','Monday, March 13'],['How old is the speaker?','11','12','16','1'],['When is the brother\'s birthday?','January 20','January 12','August 20','June 20']]},
+{t:'num',title:'Mi semana',text:'Mi semana es muy ocupada. Los lunes y los miércoles, corro. Los martes, estudio en la biblioteca. Los jueves, bailo. Los domingos, descanso con mi familia.',qs:[['Which days does the speaker run?','Monday and Wednesday','Tuesday and Thursday','Monday and Friday','Saturday and Sunday'],['What happens on Tuesdays?','Studies in the library','Dances','Rests','Runs'],['When does the speaker rest?','Sunday','Saturday','Thursday','Friday']]},
+{t:'idi',title:'Carlos y Emma',text:'Me llamo Carlos. Soy de México. Soy mexicano. Hablo español e inglés. Mi amiga Emma es de Inglaterra. Ella es inglesa. Emma habla inglés y un poco de español.',qs:[['What nationality is Carlos?','Mexican','Spanish','American','English'],['Where is Emma from?','England','Mexico','Canada','Ireland'],['What languages does Emma speak?','English and a little Spanish','Only English','Spanish and French','English and German']]},
+{t:'idi',title:'Mi escuela',text:'Mi escuela es internacional. Mi amigo Wei es chino y habla chino. Mi amiga Yuki es japonesa. La profesora de francés es de Canadá. ¡En mi escuela hablamos muchas lenguas!',qs:[['What nationality is Wei?','Chinese','Japanese','Korean','Canadian'],['Where is the French teacher from?','Canada','France','Japan','China'],['What is special about the school?','They speak many languages','It is very big','It is in Japan','It is new']]},
+{t:'ver',title:'Ana',text:'Me llamo Ana. Vivo en Oakland. Después de clase, estudio y escucho música. Mi hermana lee libros. Los sábados, mi familia y yo caminamos en el parque y comemos pizza.',qs:[['Where does Ana live?','Oakland','Orlando','Fresno','Los Angeles'],['What does Ana\'s sister do?','Reads books','Listens to music','Writes letters','Runs'],['What does the family eat on Saturdays?','Pizza','Tacos','Salad','Hamburgers']]},
+{t:'ver',title:'Mi clase de español',text:'Mi clase de español es muy divertida. La profesora se llama señora Ruiz. Ella es colombiana. En clase, hablamos español, escuchamos canciones y escribimos en el cuaderno. Los viernes, bailamos.',qs:[['Where is señora Ruiz from?','Colombia','Mexico','Spain','Peru'],['What do they do in class?','Speak, listen to songs and write','Read, run and eat','Watch movies','Paint and draw'],['What do they do on Fridays?','Dance','Sing','Take a test','Eat']]}];
+const DICT=P(`sal|Buenos días
+sal|Me llamo Carmen
+sal|¿Cómo estás?
+sal|Hasta mañana
+sal|Mucho gusto
+num|veinticinco
+num|treinta y uno
+num|el lunes
+num|septiembre
+num|el diez de marzo
+idi|Hablo español
+idi|Ella es colombiana
+idi|Ellos son ingleses
+idi|¿Hablas francés?
+ver|Nosotros comemos
+ver|Tú escribes
+ver|Ella vive en México
+ver|Yo aprendo inglés
+ver|Ustedes estudian mucho`);
+
+const QES={
+'En la escuela':[['¿Cómo se llama el chico?','Diego','Daniel','Mateo','Sofía'],['¿Qué hora del día es?','La mañana','La tarde','La noche'],['¿Cómo está Sofía?','Muy bien','Cansada','Más o menos','Triste']],
+'El cumpleaños':[['¿Cuántos años tiene la segunda persona?','12','13','2','15'],['¿Cuándo es el cumpleaños de la primera persona?','el 15 de abril','el 2 de abril','el 15 de mayo','el 13 de abril'],['¿Cuándo es el cumpleaños de la segunda persona?','el 2 de abril','el 12 de abril','el 2 de agosto','el 15 de abril']],
+'¿Qué día es?':[['¿Qué día es hoy?','martes','lunes','miércoles','jueves'],['¿Cuándo es el examen de español?','el viernes','el miércoles','el martes','el sábado']],
+'¿De dónde eres?':[['¿De dónde es Lucía?','de Perú','de Paraguay','de Canadá','de Francia'],['¿De qué nacionalidad es la mamá del chico?','francesa','canadiense','peruana','española'],['¿Qué lenguas habla el chico?','inglés y francés','solo francés','inglés y español','español y francés']],
+'El estudiante nuevo':[['¿Qué hora del día es?','La tarde','La mañana','La noche'],['¿Qué lenguas habla Kenji?','japonés y un poco de español','chino y español','solo japonés','japonés e inglés'],['¿Dónde vive Kenji?','en San Diego','en San José','en Japón','en Los Ángeles']],
+'Después de clase':[['¿Qué estudia la segunda persona?','matemáticas','español','música','ciencias'],['¿Qué hacen la segunda persona y su hermana?','Comen y luego leen','Leen y luego comen','Bailan y cantan','Corren en el parque'],['¿Qué hace la primera persona?','Baila y escucha música','Estudia mucho','Lee y escribe','Come y corre']],
+'En el pasillo':[['¿Cómo está Marta?','Más o menos y cansada','Muy bien','Enferma','Contenta'],['¿Por qué está contento el chico?','Hoy es viernes','Es su cumpleaños','No hay clase','Hoy es sábado']],
+'Con la vecina':[['¿Qué hora del día es?','La noche','La mañana','La tarde'],['¿Con quién habla Pablo?','con la señora López','con su profesora','con su hermana','con el señor López'],['¿Cuándo hablan otra vez?','mañana','más tarde hoy','el lunes','la próxima semana']],
+'La clase de español':[['¿Cuántos estudiantes hay en la clase?','32','22','35','23'],['¿Cuántos chicos hay?','15','17','5','50'],['¿Cuántas chicas hay?','17','15','70','27']],
+'Dos cumpleaños':[['¿Cuándo es el cumpleaños de la segunda persona?','el 28 de noviembre','el 18 de noviembre','el 28 de diciembre','el 28 de septiembre'],['¿Cuándo es el cumpleaños de la primera persona?','el 9 de diciembre','el 19 de diciembre','el 9 de noviembre','el 9 de octubre']],
+'Muchas lenguas':[['¿Qué lengua habla la segunda persona?','coreano','chino','japonés','italiano'],['¿De qué nacionalidad es el papá de la primera persona?','italiano','coreano','español','mexicano'],['¿Cuántas lenguas habla el papá?','tres','dos','una','cuatro']],
+'Estudiantes nuevos':[['¿De dónde es Lukas?','de Alemania','de Francia','de Inglaterra','de España'],['¿Cuánto español habla Lukas?','un poco','mucho','nada','perfectamente'],['¿De qué nacionalidad es Amélie?','francesa','alemana','canadiense','italiana']],
+'¿Dónde vives?':[['¿Dónde vive la segunda persona?','en Fresno','en Sacramento','en San Diego','en Oakland'],['¿Con quién vive la segunda persona?','con sus abuelos','con sus padres','con sus hermanos','con sus amigos'],['¿Qué hace la segunda persona después de clase?','Estudia y practica el piano','Corre y nada','Baila y canta','Lee y come']],
+'Los domingos':[['¿Qué hace la familia los domingos?','Come en un restaurante','Cocina en casa','Mira la televisión','Va al parque'],['¿Cuándo cocina el papá?','los sábados','los domingos','todos los días','los viernes'],['¿Qué hace la primera persona los domingos?','Mira la televisión y descansa','Come en un restaurante','Estudia','Corre']],
+'En el parque':[['¿Cuándo corren?','los sábados','los domingos','todos los días','los lunes'],['¿Qué beben?','mucha agua','jugo','leche','poca agua']],
+'Isabel':[['¿Cómo se llama la chica?','Isabel','Isa','Tomás','Inés'],['¿Cómo está hoy?','Muy bien','Cansada','Más o menos','Enferma'],['¿Qué hora del día es?','La mañana','La tarde','La noche']],
+'Mi familia':[['¿Cuál es la fecha de hoy?','lunes, el 3 de marzo','martes, el 3 de marzo','lunes, el 3 de mayo','lunes, el 13 de marzo'],['¿Cuántos años tiene la persona que habla?','11','12','16','1'],['¿Cuándo es el cumpleaños del hermano?','el 20 de enero','el 12 de enero','el 20 de agosto','el 20 de junio']],
+'Mi semana':[['¿Qué días corre?','lunes y miércoles','martes y jueves','lunes y viernes','sábado y domingo'],['¿Qué hace los martes?','Estudia en la biblioteca','Baila','Descansa','Corre'],['¿Cuándo descansa?','el domingo','el sábado','el jueves','el viernes']],
+'Carlos y Emma':[['¿De qué nacionalidad es Carlos?','mexicano','español','estadounidense','inglés'],['¿De dónde es Emma?','de Inglaterra','de México','de Canadá','de Irlanda'],['¿Qué lenguas habla Emma?','inglés y un poco de español','solo inglés','español y francés','inglés y alemán']],
+'Mi escuela':[['¿De qué nacionalidad es Wei?','chino','japonés','coreano','canadiense'],['¿De dónde es la profesora de francés?','de Canadá','de Francia','de Japón','de China'],['¿Qué tiene de especial la escuela?','Hablan muchas lenguas','Es muy grande','Está en Japón','Es nueva']],
+'Ana':[['¿Dónde vive Ana?','en Oakland','en Orlando','en Fresno','en Los Ángeles'],['¿Qué hace la hermana de Ana?','Lee libros','Escucha música','Escribe cartas','Corre'],['¿Qué come la familia los sábados?','pizza','tacos','ensalada','hamburguesas']],
+'Mi clase de español':[['¿De dónde es la señora Ruiz?','de Colombia','de México','de España','de Perú'],['¿Qué hacen en clase?','Hablan, escuchan canciones y escriben','Leen, corren y comen','Miran películas','Pintan y dibujan'],['¿Qué hacen los viernes?','Bailan','Cantan','Tienen un examen','Comen']]};
+const QA=it=>lang==='es'&&QES[it.title]?QES[it.title]:it.qs;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem('escucha-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('escucha-'+k,JSON.stringify(v))}catch(e){}}};
+
+let lang=store.get('lang','en'),sel=store.get('topics',['sal','num','idi','ver']);if(!Array.isArray(sel)||sel.length!==1)sel=Object.keys(TOP);
+const tx=(e,es)=>lang==='es'?es:e;
+let mode='pick',proj=store.get('proj',false),deck=[],idx=0,right=0,tried=0,voices=[],voice=null,token=0,showScript=false;
+
+// radio grille
+$('grille').innerHTML=Array.from({length:30},(_,i)=>`<circle cx="${42+(i%6)*16}" cy="${76+Math.floor(i/6)*15}" r="4.5"/>`).join('');
+
+// topics
+const ALL=Object.keys(TOP);
+$('topics').insertAdjacentHTML('beforeend','<button class="pill" data-t="all">Todos los temas</button>'+Object.entries(TOP).map(([k,v])=>`<button class="pill" data-t="${k}">${v}</button>`).join(''));
+const paintTopics=()=>document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t==='all'?sel.length===ALL.length:sel.length===1&&sel[0]===x.dataset.t));
+paintTopics();
+$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;sel=b.dataset.t==='all'?ALL.slice():[b.dataset.t];paintTopics();store.set('topics',sel.length===1?sel:ALL);start()});
+const paintLang=()=>document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===lang));
+paintLang();
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('lang',lang);paintLang();render()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-selected',x===b));start()});
+const setProj=()=>{document.body.classList.toggle('proj',proj);$('projBtn').setAttribute('aria-pressed',proj)};
+$('projBtn').onclick=()=>{proj=!proj;store.set('proj',proj);setProj();render()};
+setProj();
+
+// voices
+const GEN={'En la escuela':'fm','El cumpleaños':'fm','¿Qué día es?':'mf','¿De dónde eres?':'mf','El estudiante nuevo':'mm','Después de clase':'mf','En el pasillo':'mf','Con la vecina':'mf','La clase de español':'fm','Dos cumpleaños':'mf','Muchas lenguas':'fm','Estudiantes nuevos':'mf','¿Dónde vives?':'fm','Los domingos':'mf','En el parque':'fm','Isabel':'f','Mi familia':'f','Mi semana':'m','Carlos y Emma':'m','Mi escuela':'f','Ana':'f','Mi clase de español':'m'};
+const strip=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const FEM=new Set('paulina monica marisol angelica dalia elvira elena helena laura sabina lupe penelope paloma ximena abril larissa valentina camila salome lucia conchita esperanza francisca ines isabel isabela marta carmen renata beatriz irene triana vera estrella maria catalina soledad sofia andrea teresa belkys ramona karla yolanda margarita karina tania lorena paola candela marina nuria arabella flo grandma sandy shelley luciana mia paula female mujer'.split(' '));
+const MASC=new Set('jorge juan diego pablo raul alvaro alonso carlos enrique miguel andres gerardo tomas alberto emilio federico gonzalo jose mateo dario rodrigo eduardo cecilio liberto luciano pelayo yago marcelo lorenzo manuel luis javier alex victor mario sebastian roberto eddy grandpa reed rocko male hombre'.split(' '));
+const vg=v=>{const w=strip(v.name).split(/[^a-zñ]+/);if(w.some(x=>FEM.has(x)))return'f';if(w.some(x=>MASC.has(x)))return'm';return/google/i.test(v.name)?'f':'?'};
+let vF=null,vM=null;
+const voiceFor=(g,avoid)=>{const me=g==='f'?vF:vM,other=g==='f'?vM:vF;
+ if(me){if(me!==avoid)return{voice:me,pitch:1};const alt=voices.find(v=>vg(v)===g&&v!==me);return alt?{voice:alt,pitch:1}:{voice:me,pitch:g==='f'?1.12:.88}}
+ const p=g==='f'?1.3:.75;return{voice:other,pitch:avoid?p+(g==='f'?.1:-.1):p}};
+const castFor=it=>{const gs=GEN[it.title]||'fm';if(mode==='par')return{'':voiceFor(gs[0])};const A=voiceFor(gs[0]);return{A,B:voiceFor(gs[1],A.voice)}};
+const loadVoices=()=>{if(!window.speechSynthesis){$('vwarn').textContent='This browser cannot play speech. Try Chrome, Edge or Safari.';return}
+ const all=speechSynthesis.getVoices();voices=all.filter(v=>/^es/i.test(v.lang));
+ const rank=v=>(/natural|neural|online|enhanced|premium|siri|multilingual/i.test(v.name)?0:/google/i.test(v.name)||v.localService===false?1:/compact|espeak|grandpa|grandma|eddy|flo|reed|rocko|sandy|shelley/i.test(v.name)?3:2)*10+(/es[-_](MX|US)/i.test(v.lang)?0:/es[-_]419/i.test(v.lang)?1:2);voices.sort((a,b)=>rank(a)-rank(b));
+ const opts=voices.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+ for(const g of ['f','m']){const sel=$('v'+g),saved=store.get('v'+g,'');sel.innerHTML='<option value="">Auto</option>'+opts;
+  const si=voices.findIndex(v=>v.name===saved);let v=si>=0?voices[si]:voices.find(x=>vg(x)===g)||null;
+  if(si>=0)sel.value=String(si);if(g==='f')vF=v;else vM=v}
+ voice=vF||vM||voices[0]||null;
+ const miss=!vF?'female':!vM?'male':'';
+ $('vwarn').textContent=all.length&&!voices.length?'No Spanish voice found on this device. Add a Spanish voice in your device\'s language or speech settings for the best sound.':voices.length&&miss?`No ${miss} Spanish voice was recognized on this device, so ${miss} speakers use a ${miss==='male'?'lower':'higher'} pitch. If one of the voices is ${miss}, choose it in the ${miss==='male'?'Male':'Female'} voice menu.`:'Voices sound wrong? Pick a different one in the Female or Male voice menu.';};
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else loadVoices();
+for(const g of ['f','m'])$('v'+g).onchange=e=>{const v=e.target.value===''?null:voices[+e.target.value];store.set('v'+g,v?v.name:'');loadVoices();say(g==='f'?'Hola, me llamo Isabel.':'Hola, me llamo Diego.',voiceFor(g))};
+
+const say=(text,o={})=>new Promise(res=>{if(!window.speechSynthesis){res();return}const u=new SpeechSynthesisUtterance(text);const v=o.voice||voice;u.lang=v?v.lang:'es-MX';if(v)u.voice=v;u.rate=o.rate||.9;u.pitch=o.pitch||1;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)});
+const talk=on=>$('radio').classList.toggle('talking',on);
+async function playCur(rate){if(!window.speechSynthesis)return;const my=++token;speechSynthesis.cancel();talk(true);const it=deck[idx];
+ if(!it){talk(false);return}
+ if(mode==='dlg'||mode==='par'){const cast=castFor(it);for(let i=0;i<it.lines.length;i++){if(my!==token)return;const[sp,tx]=it.lines[i];hi(i);await say(tx,{rate,...cast[sp]});await new Promise(r=>setTimeout(r,mode==='par'?150:250))}hi(-1)}
+ else await say(it.es,{rate,...(/me llamo (ana|carmen)/i.test(it.es)?voiceFor('f'):{})});
+ if(my===token)talk(false)}
+const hi=i=>document.querySelectorAll('.script p').forEach((p,j)=>p.classList.toggle('on',j===i));
+$('play').onclick=()=>playCur(.9);
+$('slow').onclick=()=>playCur(.6);
+$('restart').onclick=start;
+
+function start(){speechSynthesis?.cancel();talk(false);token++;idx=0;right=0;tried=0;showScript=false;
+ if(mode==='pick')deck=shuf(PICK.filter(r=>sel.includes(r[0]))).map(r=>({t:r[0],g:r[1],es:r[2],a:r[3]}));
+ if(mode==='dlg')deck=shuf(DLG.filter(d=>sel.includes(d.t)));
+ if(mode==='par')deck=shuf(PAR.filter(d=>sel.includes(d.t))).map(p=>({...p,lines:p.text.split(/(?<=[.?!])\s+/).map(x=>['',x])}));
+ if(mode==='dict')deck=shuf(DICT.filter(r=>sel.includes(r[0]))).map(r=>({t:r[0],es:r[1]}));
+ deck.forEach(it=>{if(mode==='pick'){const pool=[...new Set(PICK.filter(r=>r[1]===it.g&&r[3]!==it.a).map(r=>r[3]))];it.opts=shuf([it.a,...shuf(pool).slice(0,3)])}
+  if(mode==='dlg'||mode==='par')it.sh=it.qs.map(q=>shuf(q.slice(1).map((_,i)=>i)))});
+ render()}
+
+const meta=()=>{$('count').textContent=deck.length?`${Math.min(idx+1,deck.length)} de ${deck.length}`:'';$('score').textContent=`${right} / ${tried}`};
+const L='ABCD';
+const nextBtns=()=>`<div class="next"><button class="btn main" id="nx">${idx+1<deck.length?'Siguiente →':'Ver resultado'}</button><button class="btn" id="again">▶ Escuchar otra vez</button></div>`;
+function wireNext(){$('nx').onclick=()=>{idx++;showScript=false;render();if(idx<deck.length&&!proj)setTimeout(()=>playCur(.9),300)};$('again').onclick=()=>playCur(.9)}
+
+function render(){meta();const it=deck[idx],q=$('q');
+ if(!deck.length){q.innerHTML='<div class="empty">No items for these topics in this activity. Pick another topic above.</div>';return}
+ if(!it){const pct=tried?Math.round(right/tried*100):0;q.innerHTML=`<p class="kicker">¡Terminaste!</p><h2>${proj?tx('Great listening, everyone.','¡Muy bien, clase!'):tx('Your score','Tu resultado')}</h2>${proj?'':`<p class="big">${right} / ${tried}</p><p>${pct>=80?tx('¡Excelente! Try another topic or activity.','¡Excelente! Prueba otro tema o actividad.'):pct>=50?tx('¡Bien! Play it again to beat your score.','¡Bien! Juega otra vez para mejorar tu resultado.'):tx('Keep practicing. Try the Lento button for slower audio.','Sigue practicando. Usa el botón Lento para escuchar más despacio.')}</p>`}<div class="next"><button class="btn main" id="re">Otra vez</button></div>`;$('re').onclick=start;return}
+ if(mode==='pick'){const sub=(lang==='es'?{s:'¿Quién hace la acción?',n:'¿Qué número escuchas?',d:'¿Qué día escuchas?',m:'¿Qué mes escuchas?',t:'¿Qué fecha escuchas?'}:{s:'Who is doing the action?',n:'Which number do you hear?',d:'Which day do you hear?',m:'Which month do you hear?',t:'Which date do you hear?'})[it.g]||tx('What does it mean?','¿Qué significa?');
+  q.innerHTML=`<p class="kicker">${TOP[it.t]}</p><h2>${sub}</h2><div class="opts">${it.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${L[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="fb" id="fb"></div>${proj?'<div class="next"><button class="btn main" id="rev">Mostrar respuesta</button></div>':''}`;
+  const reveal=(pick)=>{const bs=q.querySelectorAll('.opt');bs.forEach((b,i)=>{b.disabled=true;if(it.opts[i]===it.a)b.classList.add('ok');else if(i===pick)b.classList.add('no')});
+   const ok=pick==null||it.opts[pick]===it.a;const fb=$('fb');fb.className='fb show '+(ok?'ok':'no');fb.innerHTML=`${pick==null?tx('Answer','Respuesta'):ok?'¡Correcto!':tx('Not quite.','¡Casi!')} <span class="es">“${esc(it.es)}” = ${esc(it.a)}</span>`;
+   const r=$('rev');if(r)r.remove();q.insertAdjacentHTML('beforeend',nextBtns());wireNext()};
+  q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(proj){q.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));return}tried++;if(it.opts[i]===it.a)right++;meta();reveal(i)});
+  if(proj)$('rev').onclick=()=>reveal(null);return}
+ if(mode==='dlg'||mode==='par'){q.innerHTML=`<p class="kicker">${TOP[it.t]}</p><h2>${esc(it.title)}</h2><div class="script${showScript?' show':''}${mode==='par'?' para':''}" id="scr">${it.lines.map(([s,t])=>(s?`<p><b>${s}:</b> ${esc(t)}</p>`:`<p>${esc(t)}</p>`)).join('')}</div>`+
+  QA(it).map((qq,qi)=>`<div class="dq" data-q="${qi}"><h3>${qi+1}. ${esc(qq[0])}</h3><div class="opts">${it.sh[qi].map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${L[i]}</span><span>${esc(qq[1+o])}</span></button>`).join('')}</div></div>`).join('')+
+  `<div class="next"><button class="btn" id="tx">${showScript?'Ocultar texto':'Ver texto'}</button>${proj?'<button class="btn main" id="rev">Mostrar respuestas</button>':''}</div>`;
+  $('tx').onclick=()=>{showScript=!showScript;$('scr').classList.toggle('show',showScript);$('tx').textContent=showScript?'Ocultar texto':'Ver texto'};
+  let done=0;const fin=()=>{if(!q.querySelector('#nx')){q.insertAdjacentHTML('beforeend',nextBtns());wireNext()}};
+  const mark=(qi,pick)=>{const box=q.querySelector(`[data-q="${qi}"]`);box.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(it.sh[qi][i]===0)b.classList.add('ok');else if(i===pick)b.classList.add('no')})};
+  q.querySelectorAll('.dq').forEach(box=>{const qi=+box.dataset.q;box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(proj){box.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));return}tried++;if(it.sh[qi][i]===0)right++;meta();mark(qi,i);if(++done===it.qs.length){fin();if(!showScript)$('tx').click()}})});
+  if(proj)$('rev').onclick=()=>{it.qs.forEach((_,qi)=>mark(qi,null));$('rev').remove();if(!showScript)$('tx').click();fin()};return}
+ // dictation
+ q.innerHTML=`<p class="kicker">${TOP[it.t]}</p><h2>${tx('Type what you hear','Escribe lo que escuchas')}</h2><form class="dict" id="df"><label for="din" class="kicker">${tx('Your answer','Tu respuesta')}</label><input id="din" autocomplete="off" autocapitalize="off" spellcheck="false" lang="es"><div class="keys">${['á','é','í','ó','ú','ñ','ü','¿','¡'].map(k=>`<button type="button" data-k="${k}" aria-label="Insert ${k}">${k}</button>`).join('')}</div><div class="next" style="margin-top:0"><button class="btn main" type="submit">${proj?'Mostrar respuesta':tx('Check','Revisar')}</button></div></form><div class="fb" id="fb"></div>`;
+ const inp=$('din');q.querySelector('.keys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const s=inp.selectionStart??inp.value.length,en=inp.selectionEnd??s;inp.value=inp.value.slice(0,s)+b.dataset.k+inp.value.slice(en);inp.focus();inp.setSelectionRange(s+1,s+1)};
+ $('df').onsubmit=e=>{e.preventDefault();const norm=s=>s.toLowerCase().replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim(),bare=s=>norm(s).normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const you=inp.value,fb=$('fb');let cls,msg;
+  if(proj){cls='ok';msg=tx('Answer','Respuesta')}else{tried++;if(norm(you)===norm(it.es)){right++;cls='ok';msg='¡Perfecto!'}else if(bare(you)===bare(it.es)){cls='no';msg=tx('So close! Check your accents and ñ.','¡Casi! Revisa los acentos y la ñ.')}else{cls='no';msg=tx('Not quite. Compare your words:','No exactamente. Compara tus palabras:')}meta()}
+  const tw=norm(it.es).split(' '),yw=norm(you).split(' ').filter(Boolean);
+  const diff=proj||!yw.length?'':'<span class="es">'+yw.map((w,i)=>`<span class="w ${w===tw[i]?'g':'r'}">${esc(w)}</span>`).join(' ')+'</span>';
+  fb.className='fb show '+cls;fb.innerHTML=`${msg}${diff}<span class="es">${tx('Correct','Respuesta correcta')}: <b>${esc(it.es)}</b></span>`;
+  inp.disabled=true;q.querySelector('#df [type=submit]').remove();q.insertAdjacentHTML('beforeend',nextBtns());wireNext()};
+ if(!proj)setTimeout(()=>inp.focus(),50)}
+
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const n='1234'.indexOf(e.key);if(n>=0){const b=document.querySelectorAll('#q .dq:not(:has(.opt:disabled)) .opt, #q > .opts .opt')[n];if(b&&!b.disabled)b.click()}if(e.key===' '&&e.target===document.body){e.preventDefault();playCur(.9)}});
+
+start();
+}
+</script>
+</body>
+</html>
